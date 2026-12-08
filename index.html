@@ -1937,12 +1937,11 @@ window.LOOM_DATA = {"real":{"sources":{"b2030u_news":{"title":"NESO updates 2024
       </div>
       <div class="track" id="v4p-track">
         <div class="rail"><i id="v4p-fill"></i></div>
-        ${STAGES.map((s) => `<button class="st${s.done ? " done" : ""}" data-i="${s.n}" id="v4p-st${s.n}" aria-pressed="false">
+        ${STAGES.map((s) => `<button class="st${s.done ? " done" : ""}" data-i="${s.n}" id="v4p-st${s.n}" aria-pressed="false" ${L.tipAttr(stageTip(s))}>
             <span class="dot">${s.done ? "✓" : s.n}</span><span class="stt">${s.t}</span><span class="sts">${s.done ? "today" : "stage " + s.n}</span></button>`).join("")}
         ${STAGES.slice(1).map((s) => `<span class="gate" style="--i:${s.n}" ${L.tipAttr(GATE_TIP)}>◆</span>`).join("")}
       </div>
-      <div class="sdet" id="v4p-det" aria-live="polite"></div>
-      <p class="hint" style="margin:8px 0 0">Click any stage for detail. ◆ = go / no-go decision at the end of each stage.</p>
+      <p class="hint" style="margin:8px 0 0">Hover a stage for what it builds and tests. ◆ = go / no-go decision at the end of each stage.</p>
     </div>
 
     <div class="v4p-row">
@@ -2021,21 +2020,13 @@ window.LOOM_DATA = {"real":{"sources":{"b2030u_news":{"title":"NESO updates 2024
     COMP.forEach((c) => document.getElementById("v4p-cv-" + c.k).classList.toggle("on", covered.includes(c.k)));
     document.getElementById("v4p-covn").textContent = `${covered.length} / ${COMP.length}`;
   }
-  function renderDetail() {
-    const s = STAGES[S.sel], comp = COMP.find((c) => c.k === s.comp);
-    document.getElementById("v4p-det").innerHTML = `
-      <div class="sd-t"><span class="sd-n">${s.done ? "✓ Today" : "Stage " + s.n}</span><b>${s.t}</b>${comp ? `<span class="sd-c" style="--c:${comp.col}">adds: ${comp.name}</span>` : `<span class="sd-c" style="--c:${C.benefit}">done: you are looking at it</span>`}</div>
-      <div class="sd-g">
-        <div><span class="stat-lbl">Build</span><p>${s.build}</p></div>
-        <div><span class="stat-lbl">Test · pass mark</span><p>${s.test}</p></div>
-        <div><span class="stat-lbl">Showcase to</span><p>${s.show}</p></div>
-        <div><span class="stat-lbl">Proves</span><p class="sd-pv">${s.prove}</p></div>
-      </div>`;
+  function stageTip(s) {
+    return `<b>${s.done ? "Today" : "Stage " + s.n}: ${s.t}</b>`
+      + `<br><b>Build:</b> ${s.build}<br><b>Test:</b> ${s.test}<br><b>Showcase to:</b> ${s.show}<br><b style="color:${C.benefit}">Proves:</b> ${s.prove}`;
   }
   function select(i, stopPlay = true) {
     if (stopPlay) { S.playing = false; S.prog = 7; }   // once the user explores, show the whole plan
-    if (S.sel === i && document.getElementById("v4p-det").innerHTML) { renderRoad(); return; }
-    S.sel = i; renderRoad(); renderDetail();
+    S.sel = i; renderRoad();
   }
   function play() {
     if (L.motionOff()) { S.prog = 7; select(7, false); return; }
